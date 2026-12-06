@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="JumpEngine 下载中心 - 获取最新版本的工具软件">
+  <meta name="description" content="JumpEngine 下载">
   <title>下载 - JumpEngine</title>
 
   <!-- Tailwind CSS -->
@@ -43,12 +43,12 @@
             源码
             <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
           </a>
-          <a href="about.html" class="nav-link text-gray-600 hover:text-blue-600 transition-colors relative group">
-            关于
-            <span class="absolute bottom-0 left-0 w-0 h-0.5 bg-blue-600 transition-all duration-300 group-hover:w-full"></span>
-          </a>
           <a href="download.html" class="nav-link text-blue-600 font-semibold relative group">
             下载
+            <span class="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 transition-all duration-300"></span>
+          </a>
+          <a href="about.html" class="nav-link text-blue-600 font-semibold relative group">
+            关于
             <span class="absolute bottom-0 left-0 w-full h-0.5 bg-blue-600 transition-all duration-300"></span>
           </a>
         </nav>
@@ -83,28 +83,10 @@
     <section class="py-16 bg-gradient-light">
       <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
         <div class="text-center fade-in">
-          <p class="text-sm uppercase tracking-widest text-blue-600 font-medium mb-4">下载中心</p>
-          <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">获取最新版本</h1>
+          <h1 class="text-4xl md:text-5xl font-bold text-gray-900 mb-4">下载中心</h1>
           <p class="text-lg text-gray-600 max-w-2xl mx-auto">
-            下载 JumpEngine 工具的最新版本。所有产品均支持 Windows 平台，部分产品提供 macOS 和 Linux 版本。
+            所有产品均支持 Windows 平台后续将提供 macOS 和 Linux 版本。
           </p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Platform Tabs (Optional Enhancement) -->
-    <section class="py-8 bg-white border-b border-gray-100">
-      <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="flex justify-center gap-4 fade-in">
-          <button class="platform-tab active px-6 py-2 rounded-full bg-blue-600 text-white font-medium transition-colors" data-platform="windows">
-            Windows
-          </button>
-          <button class="platform-tab px-6 py-2 rounded-full bg-gray-100 text-gray-600 font-medium hover:bg-gray-200 transition-colors" data-platform="macos">
-            macOS
-          </button>
-          <button class="platform-tab px-6 py-2 rounded-full bg-gray-100 text-gray-600 font-medium hover:bg-gray-200 transition-colors" data-platform="linux">
-            Linux
-          </button>
         </div>
       </div>
     </section>
@@ -216,48 +198,6 @@
       </div>
     </section>
 
-    <!-- Installation Guide -->
-    <section class="py-16 bg-gray-50">
-      <div class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8">
-        <div class="fade-in">
-          <h2 class="text-2xl font-bold text-gray-900 mb-6 text-center">安装指南</h2>
-          
-          <div class="space-y-6">
-            <div class="card p-6">
-              <div class="flex items-start gap-4">
-                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold flex-shrink-0">1</div>
-                <div>
-                  <h3 class="font-semibold text-gray-900 mb-2">下载安装包</h3>
-                  <p class="text-gray-600 text-sm">点击上方的下载按钮，将安装包保存到本地计算机。</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card p-6">
-              <div class="flex items-start gap-4">
-                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold flex-shrink-0">2</div>
-                <div>
-                  <h3 class="font-semibold text-gray-900 mb-2">运行安装程序</h3>
-                  <p class="text-gray-600 text-sm">双击下载的安装包文件，按照安装向导的提示完成安装。</p>
-                </div>
-              </div>
-            </div>
-
-            <div class="card p-6">
-              <div class="flex items-start gap-4">
-                <div class="w-8 h-8 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-semibold flex-shrink-0">3</div>
-                <div>
-                  <h3 class="font-semibold text-gray-900 mb-2">启动使用</h3>
-                  <p class="text-gray-600 text-sm">安装完成后，从桌面快捷方式或开始菜单启动应用程序。</p>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-  </main>
-
   <!-- Footer -->
   <footer class="bg-gray-50 py-12 border-t border-gray-100">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -267,8 +207,6 @@
           <h4 class="font-semibold text-gray-900 mb-4">产品</h4>
           <ul class="space-y-2 text-sm">
             <li><a href="products.html" class="text-gray-600 hover:text-blue-600 transition-colors">产品矩阵</a></li>
-            <li><a href="download.html" class="text-gray-600 hover:text-blue-600 transition-colors">下载中心</a></li>
-            <li><a href="source.html" class="text-gray-600 hover:text-blue-600 transition-colors">开源项目</a></li>
           </ul>
         </div>
 
