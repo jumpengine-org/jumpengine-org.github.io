@@ -86,6 +86,7 @@ async function repoDownloadCount(repo) {
   const res = await fetch(`https://api.github.com/repos/${repo}/releases?per_page=100`, {
     headers: { Accept: 'application/vnd.github+json', 'User-Agent': 'jumpengine-site' }
   });
+  if (res.status === 404) return 0; // 仓库尚未创建：该产品暂无下载，按 0 计
   if (res.status === 403 || res.status === 429) throw new Error('GitHub API 限流');
   if (!res.ok) throw new Error(`GitHub HTTP ${res.status}`);
   const releases = await res.json();
