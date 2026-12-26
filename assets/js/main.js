@@ -19,9 +19,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   // 初始化移动端菜单（如果存在）
   initMobileMenu();
 
-  // 初始化右侧快捷浮层（如果存在）
-  initQuickActions();
-
   // 初始化产品管理并渲染内容
   await initProductManager();
 });
@@ -61,9 +58,7 @@ function initScrollObserver() {
  * 当ScrollObserver模块不可用时使用
  */
 function fallbackScrollAnimation() {
-  const animatedElements = document.querySelectorAll(
-    '.fade-in, .slide-in-left, .slide-in-right'
-  );
+  const animatedElements = document.querySelectorAll('.fade-in, .stagger-item');
 
   if (animatedElements.length === 0) return;
 
@@ -90,9 +85,10 @@ function highlightCurrentPage() {
   const navLinks = document.querySelectorAll('.nav-link');
 
   navLinks.forEach(link => {
-    const href = link.getAttribute('href');
+    // 只比较文件名，兼容子目录页面中的 ../index.html 相对链接
+    const hrefBase = (link.getAttribute('href') || '').split('/').pop();
 
-    if (href === currentPath) {
+    if (hrefBase === currentPath) {
       link.classList.add('text-blue-600', 'font-semibold');
       link.classList.remove('text-gray-600');
 
@@ -109,19 +105,19 @@ function highlightCurrentPage() {
 // ========================================
 // 移动端菜单初始化
 // ========================================
+let mobileMenuInitialized = false;
+
 function initMobileMenu() {
+  // 防止产品详情页内联脚本重复调用导致移动端菜单开关失效
+  if (mobileMenuInitialized) return;
+  mobileMenuInitialized = true;
+
   const menuToggle = document.getElementById('mobile-menu-toggle');
   const mobileMenu = document.getElementById('mobile-menu');
 
   if (menuToggle && mobileMenu) {
     menuToggle.addEventListener('click', () => {
       mobileMenu.classList.toggle('hidden');
-
-      // 切换汉堡图标状态
-      const bars = menuToggle.querySelectorAll('span');
-      if (bars.length >= 3) {
-        // 这里可以添加图标动画逻辑
-      }
     });
 
     // 点击菜单外部关闭菜单
@@ -138,113 +134,12 @@ function initMobileMenu() {
 }
 
 // ========================================
-// 右侧快捷浮层初始化
-// ========================================
-function initQuickActions() {
-  const quickActions = document.getElementById('quick-actions');
-
-  if (quickActions) {
-    // 返回顶部按钮功能
-    const backToTopBtn = quickActions.querySelector('[data-action="back-to-top"]');
-
-    if (backToTopBtn) {
-      backToTopBtn.addEventListener('click', () => {
-        window.scrollTo({
-          top: 0,
-          behavior: 'smooth'
-        });
-      });
-    }
-
-    // 在线咨询按钮（可扩展）
-    const consultBtn = quickActions.querySelector('[data-action="consult"]');
-    if (consultBtn) {
-      consultBtn.addEventListener('click', () => {
-        // 可以打开咨询对话框或跳转到联系页面
-        window.location.href = 'about.html#contact';
-      });
-    }
-
-    // 意见反馈按钮（可扩展）
-    const feedbackBtn = quickActions.querySelector('[data-action="feedback"]');
-    if (feedbackBtn) {
-      feedbackBtn.addEventListener('click', () => {
-        // 可以打开反馈表单
-        alert('意见反馈功能即将上线');
-      });
-    }
-  }
-}
-
-// ========================================
-// 工具函数
-// ========================================
-
-/**
- * 平滑滚动到指定元素
- * @param {string} selector - CSS选择器
- */
-function smoothScrollTo(selector) {
-  const element = document.querySelector(selector);
-
-  if (element) {
-    const offsetTop = element.getBoundingClientRect().top + window.scrollY - 80;
-
-    window.scrollTo({
-      top: offsetTop,
-      behavior: 'smooth'
-    });
-  }
-}
-
-/**
- * 防抖函数
- * @param {Function} func - 要防抖的函数
- * @param {number} wait - 等待时间（毫秒）
- * @returns {Function} 防抖后的函数
- */
-function debounce(func, wait = 300) {
-  let timeout;
-
-  return function executedFunction(...args) {
-    const later = () => {
-      clearTimeout(timeout);
-      func(...args);
-    };
-
-    clearTimeout(timeout);
-    timeout = setTimeout(later, wait);
-  };
-}
-
-/**
- * 节流函数
- * @param {Function} func - 要节流的函数
- * @param {number} limit - 时间限制（毫秒）
- * @returns {Function} 节流后的函数
- */
-function throttle(func, limit = 200) {
-  let inThrottle;
-
-  return function (...args) {
-    if (!inThrottle) {
-      func.apply(this, args);
-      inThrottle = true;
-
-      setTimeout(() => {
-        inThrottle = false;
-      }, limit);
-    }
-  };
-}
-
-// ========================================
 // 产品管理初始化
 // ========================================
 async function initProductManager() {
   // 检查 ProductManager 是否可用
+  // 未加载 ProductManager 的页面（如关于/源码/下载页）直接跳过
   if (typeof productManager === 'undefined') {
-    console.warn('ProductManager not available');
     return;
   }
 
@@ -255,7 +150,7 @@ async function initProductManager() {
   const path = window.location.pathname;
 
   // 主页：渲染招牌产品
-  if (path.match(/index\.html$/) || path === '/' || path === '') {
+  if (path.match(/index\.html$/) || path === '/') {
     renderFeaturedProductsOnHomepage();
   }
 
@@ -303,19 +198,25 @@ function renderAllProductsOnListPage() {
     return;
   }
 
-  // 按分类组织产品
-  const categories = {
-    'category-1': { title: '第一类', description: '这里是第一类产品的占位描述文案', products: [] },
-    'category-2': { title: '第二类', description: '这里是第二类产品的占位描述文案', products: [] },
-    'category-3': { title: '第三类', description: '这里是第三类产品的占位描述文案', products: [] }
+  // 分类元信息：标题与描述（未配置的分类将回退为分类ID作为标题）
+  const categoryMeta = {
+    'category-1': { title: '第一类', description: '这里是第一类产品的占位描述文案' },
+    'category-2': { title: '第二类', description: '这里是第二类产品的占位描述文案' },
+    'category-3': { title: '第三类', description: '这里是第三类产品的占位描述文案' }
   };
 
-  // 将产品分配到对应分类
+  // 动态按分类组织产品：新增未知分类不会再被静默丢弃
+  const categories = {};
   allProducts.forEach(product => {
-    product.categories.forEach(cat => {
-      if (categories[cat]) {
-        categories[cat].products.push(product);
+    (product.categories || []).forEach(cat => {
+      if (!categories[cat]) {
+        categories[cat] = {
+          title: (categoryMeta[cat] && categoryMeta[cat].title) || cat,
+          description: (categoryMeta[cat] && categoryMeta[cat].description) || '',
+          products: []
+        };
       }
+      categories[cat].products.push(product);
     });
   });
 
@@ -323,9 +224,7 @@ function renderAllProductsOnListPage() {
   let html = '';
   let categoryIndex = 0;
 
-  Object.entries(categories).forEach(([key, category]) => {
-    if (category.products.length === 0) return;
-
+  Object.entries(categories).forEach(([, category]) => {
     html += `
       <div class="fade-in" style="--delay: ${categoryIndex * 150}ms;">
         <div class="mb-8">
@@ -352,11 +251,3 @@ function renderAllProductsOnListPage() {
   }
 }
 
-// ========================================
-// 导出全局可用的函数
-// ========================================
-window.smoothScrollTo = smoothScrollTo;
-window.debounce = debounce;
-window.throttle = throttle;
-window.renderFeaturedProductsOnHomepage = renderFeaturedProductsOnHomepage;
-window.renderAllProductsOnListPage = renderAllProductsOnListPage;

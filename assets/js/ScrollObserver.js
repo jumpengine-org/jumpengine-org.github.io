@@ -130,9 +130,9 @@ class ScrollObserver {
   static initAuto(options = {}) {
     const observer = new ScrollObserver(options);
 
-    // 自动观察所有带有 fade-in、slide-in-left、slide-in-right 类的元素
+    // 自动观察所有带有 fade-in、stagger-item 动画类的元素
     const animatedElements = document.querySelectorAll(
-      '.fade-in, .slide-in-left, .slide-in-right, .stagger-item'
+      '.fade-in, .stagger-item'
     );
     observer.observeAll(animatedElements);
 

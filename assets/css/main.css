@@ -8,10 +8,6 @@
   --color-ev: #1E6FFF;
   --color-ev-dark: #0050E0;
   --color-ev-light: #E8F0FF;
-  --color-je-cyan: #08EFD2;
-  --color-je-blue: #0CD0E9;
-  --color-je-pink: #F90975;
-
   /* Neutral Colors */
   --color-white: #FFFFFF;
   --color-gray-50: #F8FAFB;
@@ -20,22 +16,17 @@
   --color-gray-900: #1A1D21;
 
   /* Shadows */
-  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-card: 0 2px 20px rgba(0, 0, 0, 0.04);
   --shadow-card-hover: 0 8px 30px rgba(0, 0, 0, 0.08);
-  --shadow-lg: 0 10px 40px rgba(0, 0, 0, 0.1);
 
   /* Border Radius */
-  --radius-sm: 0.5rem;
   --radius-md: 1rem;
   --radius-lg: 1.5rem;
-  --radius-xl: 2rem;
   --radius-full: 9999px;
 
   /* Transitions */
   --transition-fast: 0.2s ease;
   --transition-normal: 0.3s ease;
-  --transition-slow: 0.5s ease-out;
 }
 
 /* ========================================
@@ -66,89 +57,14 @@ body {
    Utility Classes
    ======================================== */
 
-/* Glass Effect */
-.glass {
-  background: rgba(255, 255, 255, 0.8);
-  backdrop-filter: blur(10px);
-  -webkit-backdrop-filter: blur(10px);
+/* 滚动后导航栏状态（配合 NavController 添加的 scrolled 类） */
+#navbar.scrolled {
+  box-shadow: var(--shadow-card);
 }
 
 /* Gradient Backgrounds */
-.bg-gradient-ev {
-  background: linear-gradient(135deg, var(--color-ev) 0%, var(--color-ev-dark) 100%);
-}
-
-.bg-gradient-hero {
-  background: linear-gradient(135deg, #1E6FFF 0%, #0050E0 50%, #003BA8 100%);
-}
-
 .bg-gradient-light {
   background: linear-gradient(180deg, var(--color-gray-50) 0%, var(--color-white) 100%);
-}
-
-/* ========================================
-   Animation Keyframes
-   ======================================== */
-@keyframes fadeInUp {
-  from {
-    opacity: 0;
-    transform: translateY(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes fadeInLeft {
-  from {
-    opacity: 0;
-    transform: translateX(-30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes fadeInRight {
-  from {
-    opacity: 0;
-    transform: translateX(30px);
-  }
-  to {
-    opacity: 1;
-    transform: translateX(0);
-  }
-}
-
-@keyframes stagger {
-  from {
-    opacity: 0;
-    transform: translateY(20px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
-}
-
-@keyframes pulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.5;
-  }
-}
-
-@keyframes float {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
 }
 
 /* ========================================
@@ -158,33 +74,12 @@ body {
   opacity: 0;
   transform: translateY(20px);
   transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+  transition-delay: var(--delay, 0ms);
 }
 
 .fade-in.visible {
   opacity: 1;
   transform: translateY(0);
-}
-
-.slide-in-left {
-  opacity: 0;
-  transform: translateX(-30px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-
-.slide-in-left.visible {
-  opacity: 1;
-  transform: translateX(0);
-}
-
-.slide-in-right {
-  opacity: 0;
-  transform: translateX(30px);
-  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
-}
-
-.slide-in-right.visible {
-  opacity: 1;
-  transform: translateX(0);
 }
 
 /* Staggered animation delays for grid items */
@@ -242,16 +137,6 @@ body {
   box-shadow: 0 4px 12px rgba(30, 111, 255, 0.3);
 }
 
-.btn-secondary {
-  background: transparent;
-  color: var(--color-ev);
-  border: 2px solid var(--color-ev);
-}
-
-.btn-secondary:hover {
-  background: var(--color-ev-light);
-}
-
 .btn-outline {
   background: transparent;
   color: var(--color-gray-900);
@@ -261,6 +146,26 @@ body {
 .btn-outline:hover {
   background: var(--color-gray-50);
   border-color: var(--color-gray-600);
+}
+
+/* View All Products Button（主页全宽按钮） */
+.btn-view-all {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  padding: 0.875rem 1.5rem;
+  background: var(--color-ev);
+  color: var(--color-white);
+  font-weight: 600;
+  border-radius: var(--radius-md);
+  text-decoration: none;
+  transition: background var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.btn-view-all:hover {
+  background: var(--color-ev-dark);
+  box-shadow: 0 4px 12px rgba(30, 111, 255, 0.3);
 }
 
 /* ========================================
@@ -298,10 +203,6 @@ body {
   background: linear-gradient(135deg, #fa709a 0%, #fee140 100%);
 }
 
-.icon-gradient-6 {
-  background: linear-gradient(135deg, #a8edea 0%, #fed6e3 100%);
-}
-
 /* ========================================
    Counter Animation
    ======================================== */
@@ -315,14 +216,6 @@ body {
 @media (max-width: 768px) {
   html {
     font-size: 14px;
-  }
-
-  .mobile-stack {
-    flex-direction: column;
-  }
-
-  .mobile-full-width {
-    width: 100%;
   }
 }
 
@@ -340,8 +233,6 @@ body {
   }
 
   .fade-in,
-  .slide-in-left,
-  .slide-in-right,
   .stagger-item {
     opacity: 1;
     transform: none;

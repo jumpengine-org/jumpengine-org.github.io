@@ -17,12 +17,7 @@ class ProductManager {
   _detectBasePath() {
     const path = window.location.pathname;
 
-    // 检查是否在版本下载页面 (如 /product-1/v1.0.0/download.html)
-    if (path.match(/\/[^\/]+\/v[\d\.]+\/download\.html$/)) {
-      return '../..';
-    }
-
-    // 检查是否在版本页面 (如 /product-1/v1.0.0/index.html)
+    // 检查是否在版本页面 (如 /product-1/v1.0.0/index.html 或 /download.html)
     if (path.match(/\/[^\/]+\/v[\d\.]+/)) {
       return '../..';
     }
@@ -40,11 +35,21 @@ class ProductManager {
    * 加载产品数据
    * @returns {Promise<void>}
    */
-  async loadProducts() {
+  loadProducts() {
     if (this.dataLoaded) {
-      return;
+      return Promise.resolve();
     }
 
+    // 复用进行中的请求，避免 main.js 与页面内联脚本重复发起相同 fetch
+    if (!this.loadPromise) {
+      this.loadPromise = this._fetchProducts().finally(() => {
+        this.loadPromise = null;
+      });
+    }
+    return this.loadPromise;
+  }
+
+  async _fetchProducts() {
     try {
       const response = await fetch(`${this.basePath}/assets/data/products.json`);
       if (!response.ok) {
@@ -165,149 +170,6 @@ class ProductManager {
     `;
   }
 
-  /**
-   * 渲染功能特性网格HTML
-   * @param {Array} features - 特性数组
-   * @returns {string} HTML字符串
-   */
-  renderFeaturesGrid(features) {
-    return features.map((feature, index) => `
-      <div class="card p-6 stagger-item" style="--delay: ${index * 100}ms;">
-        <div class="feature-icon ${feature.iconGradient || 'icon-gradient-1'} mb-4 text-4xl">
-          ${feature.icon}
-        </div>
-        <h3 class="text-xl font-semibold text-gray-900 mb-2">${feature.title}</h3>
-        <p class="text-gray-600">${feature.description}</p>
-      </div>
-    `).join('');
-  }
-
-  /**
-   * 渲染功能模块网格HTML
-   * @param {Array} modules - 模块数组
-   * @returns {string} HTML字符串
-   */
-  renderModulesGrid(modules) {
-    return modules.map((module, index) => `
-      <div class="module-card stagger-item" style="--delay: ${index * 100}ms;">
-        <h3 class="text-lg font-semibold text-gray-900 mb-3">${module.name}</h3>
-        <ul class="space-y-2">
-          ${module.items.map(item => `
-            <li class="text-sm text-gray-600 flex items-center">
-              <svg class="w-4 h-4 mr-2 text-blue-600 flex-shrink-0" fill="currentColor" viewBox="0 0 20 20">
-                <path fill-rule="evenodd" d="M16.707 5.293a1 1 0 010 1.414l-8 8a1 1 0 01-1.414 0l-4-4a1 1 0 011.414-1.414L8 12.586l7.293-7.293a1 1 0 011.414 0z" clip-rule="evenodd"></path>
-              </svg>
-              ${item}
-            </li>
-          `).join('')}
-        </ul>
-      </div>
-    `).join('');
-  }
-
-  /**
-   * 渲染下载区域HTML
-   * @param {Object} version - 版本对象
-   * @param {string} productId - 产品ID
-   * @returns {string} HTML字符串
-   */
-  renderDownloadSection(version, productId) {
-    const downloads = version.downloads;
-
-    return `
-      <div class="card p-8 fade-in">
-        <div class="flex items-center justify-between mb-6">
-          <div>
-            <h3 class="text-2xl font-semibold text-gray-900 mb-2">最新版本 v${version.version}</h3>
-            <p class="text-gray-600">发布日期：${version.releaseDate} | 文件大小：${version.fileSize}</p>
-          </div>
-          <span class="px-4 py-2 bg-green-100 text-green-700 rounded-lg text-sm font-medium">稳定版</span>
-        </div>
-
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          ${downloads.windows.installer ? `
-            <a href="${downloads.windows.installer.url}" class="btn btn-primary flex items-center justify-center gap-2 py-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-              </svg>
-              <div class="text-left">
-                <div class="font-semibold">Windows 安装包</div>
-                <div class="text-sm opacity-90">推荐 · 自动安装</div>
-              </div>
-            </a>
-          ` : ''}
-
-          ${downloads.windows.portable ? `
-            <a href="${downloads.windows.portable.url}" class="btn btn-outline flex items-center justify-center gap-2 py-4">
-              <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
-              </svg>
-              <div class="text-left">
-                <div class="font-semibold">Windows 便携版</div>
-                <div class="text-sm opacity-90">无需安装 · 即开即用</div>
-              </div>
-            </a>
-          ` : ''}
-        </div>
-
-        <div class="mt-6 p-4 bg-blue-50 rounded-lg">
-          <p class="text-sm text-blue-800">
-            <strong>系统要求：</strong>Windows 10 或更高版本，64位操作系统
-          </p>
-        </div>
-      </div>
-    `;
-  }
-
-  /**
-   * 渲染版本历史时间线HTML
-   * @param {Array} versions - 版本数组
-   * @param {string} productId - 产品ID
-   * @returns {string} HTML字符串
-   */
-  renderVersionTimeline(versions, productId) {
-    return versions.map((version, index) => `
-      <div class="timeline-item fade-in" style="--delay: ${index * 150}ms;">
-        <div class="flex items-baseline gap-4 mb-2">
-          <h3 class="text-lg font-semibold text-gray-900">v${version.version}</h3>
-          <span class="text-sm text-gray-500">${version.releaseDate}</span>
-        </div>
-        <p class="text-gray-600">${version.changelog}</p>
-        <a href="${this.basePath}/${productId}/v${version.version}/download.html" class="text-blue-600 hover:text-blue-700 text-sm mt-2 inline-block">
-          查看该版本下载选项 &rarr;
-        </a>
-      </div>
-    `).join('');
-  }
-
-  /**
-   * 渲染版本选择列表HTML（用于版本页面）
-   * @param {Array} versions - 版本数组
-   * @param {string} currentVersion - 当前版本号
-   * @param {string} productId - 产品ID
-   * @returns {string} HTML字符串
-   */
-  renderOtherVersions(versions, currentVersion, productId) {
-    const otherVersions = versions.filter(v => v.version !== currentVersion);
-
-    if (otherVersions.length === 0) {
-      return '<p class="text-gray-600 text-center">暂无其他版本</p>';
-    }
-
-    return otherVersions.map(version => `
-      <div class="card p-6 fade-in">
-        <div class="flex items-center justify-between">
-          <div>
-            <h3 class="text-lg font-semibold text-gray-900">v${version.version}</h3>
-            <p class="text-sm text-gray-600">${version.releaseDate}</p>
-          </div>
-          <a href="${this.basePath}/${productId}/v${version.version}/download.html" class="btn btn-outline text-sm">
-            查看下载
-          </a>
-        </div>
-      </div>
-    `).join('');
-  }
 }
 
 // 创建全局实例

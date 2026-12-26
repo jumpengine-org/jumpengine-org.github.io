@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -199,7 +199,6 @@
   <!-- JavaScript -->
   <script src="../assets/js/NavController.js"></script>
   <script src="../assets/js/ScrollObserver.js"></script>
-  <script src="../assets/js/Counter.js"></script>
   <script src="../assets/js/ProductManager.js"></script>
   <script src="../assets/js/main.js"></script>
 
@@ -207,13 +206,6 @@
     const PRODUCT_ID = 'product-1';
 
     document.addEventListener('DOMContentLoaded', async () => {
-      // Initialize navigation
-      if (typeof initNavigation === 'function') {
-        initNavigation();
-      }
-      if (typeof initMobileMenu === 'function') {
-        initMobileMenu();
-      }
 
       // Load product data and render detail page
       await productManager.loadProducts();

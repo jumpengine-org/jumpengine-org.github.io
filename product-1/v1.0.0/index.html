@@ -1,4 +1,4 @@
-﻿<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
   <meta charset="UTF-8">
@@ -235,8 +235,6 @@
     const CURRENT_VERSION = '1.0.0';
 
     document.addEventListener('DOMContentLoaded', async () => {
-      if (typeof initNavigation === 'function') initNavigation();
-      if (typeof initMobileMenu === 'function') initMobileMenu();
 
       await productManager.loadProducts();
       const product = productManager.getProductById(PRODUCT_ID);

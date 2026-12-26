@@ -27,6 +27,9 @@ class Counter {
     this.suffix = options.suffix || '';
     this.useLocaleString = options.useLocaleString !== false;
 
+    // 预绑定动画回调，避免每帧重复创建函数
+    this._boundAnimate = this._animate.bind(this);
+
     // 检查是否支持减少动画偏好
     this.prefersReducedMotion = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
@@ -47,7 +50,7 @@ class Counter {
     this.startTime = null;
 
     // 启动动画循环
-    this.animationId = requestAnimationFrame(this._animate.bind(this));
+    this.animationId = requestAnimationFrame(this._boundAnimate);
   }
 
   /**
@@ -85,7 +88,7 @@ class Counter {
 
     // 如果动画未完成，继续下一帧
     if (progress < 1) {
-      this.animationId = requestAnimationFrame(this._animate.bind(this));
+      this.animationId = requestAnimationFrame(this._boundAnimate);
     } else {
       // 确保最终显示准确的目标值
       this._updateDisplay(this.target);

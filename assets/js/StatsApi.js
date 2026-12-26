@@ -123,6 +123,12 @@ function saveDownloadCache(value) {
  */
 async function fetchGitHubDownloads() {
   const cached = loadDownloadCache();
+
+  // 缓存未过期时直接返回，避免频繁触发 GitHub API 限流（60次/时/IP）
+  if (cached && Date.now() - cached.time < GH_CACHE_TTL) {
+    return cached.value;
+  }
+
   try {
     const repos = await fetchProductRepos();
     if (repos.length === 0) throw new Error('products.json 中没有配置 GitHub 仓库');

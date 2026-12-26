@@ -102,8 +102,6 @@
 
   <script>
     document.addEventListener('DOMContentLoaded', async () => {
-      if (typeof initNavigation === 'function') initNavigation();
-      if (typeof initMobileMenu === 'function') initMobileMenu();
 
       await productManager.loadProducts();
       const product = productManager.getProductById('mathbox');

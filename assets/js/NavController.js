@@ -54,8 +54,9 @@ class NavController {
       this.options.enableHideShow = false;
     }
 
-    // 绑定滚动事件监听器
-    window.addEventListener('scroll', this._onScroll.bind(this), {
+    // 绑定滚动事件监听器（保存绑定后的引用，供 destroy() 正确解绑）
+    this._boundOnScroll = this._onScroll.bind(this);
+    window.addEventListener('scroll', this._boundOnScroll, {
       passive: true // 标记为被动监听，提升滚动性能
     });
 
@@ -165,7 +166,7 @@ class NavController {
    * 销毁控制器，清理事件监听器
    */
   destroy() {
-    window.removeEventListener('scroll', this._onScroll.bind(this));
+    window.removeEventListener('scroll', this._boundOnScroll);
     this.ticking = false;
   }
 
